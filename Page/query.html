@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+	<link rel="preconnect" href="https://fonts.googleapis.com">
+	<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+	<link
+		href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:ital,wght@0,100..700;1,100..700&family=Roboto+Slab:wght@100..900&display=swap"
+		rel="stylesheet">
+	<link rel="stylesheet" href="style.css">
+	<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.0.2/dist/css/bootstrap.min.css" rel="stylesheet"
+		integrity="sha384-EVSTQN3/azprG1Anm3QDgpJLIm9Nao0Yz1ztcQTwFspd3yD65VohhpuuCOmLASjC" crossorigin="anonymous">
+	<meta charset="UTF-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1.0">
+	<title>SAMSARA</title>
+
+	<script src="https://cdn.plot.ly/plotly-2.27.0.min.js"></script>
+</head>
+
+<body class="d-flex flex-column justify-content-between vw-100 w-100 vh-100 h-100">
+
+	<div id="header" class="vw-100 w-100 d-flex align-items-center justify-content-between">
+		<div id="header-text">
+			<h1 class="text-white ibm-plex">SAMSARA</h1>
+			<h2 class="text-white">Towards a Multimodal Stream Processing System</h2>
+		</div>
+		<div id="header-logo">
+			<img src="DFKI-Logo_ohne_RGB_weiss.png" alt="DFKI Logo">
+		</div>
+	</div>
+
+	<div id="main" class="d-flex flex-grow-1">
+		<div class="row flex-grow-1 w-100">
+
+			<!-- QUERIES -->
+			<div id="queries" class="col-4 d-flex flex-column">
+				<h4>QUERIES</h4>
+				<form id="queries-form" class="plot flex-grow-1">
+
+					<div class="form-check">
+						<input class="form-check-input" value="1" type="radio" name="query" id="stolen-red" checked>
+						<label class="form-check-label" for="stolen-red">Stolen Red Car</label>
+					</div>
+
+					<div class="form-check">
+						<input class="form-check-input" value="2" type="radio" name="query" id="color-detect">
+						<label class="form-check-label" for="color-detect">Car Color Detection</label>
+					</div>
+
+					<div class="form-check">
+						<input class="form-check-input" value="3" type="radio" name="query" id="stolen-num">
+						<label class="form-check-label" for="stolen-num">Stolen Car Number</label>
+					</div>
+
+					<div class="form-check">
+						<input class="form-check-input" value="4" type="radio" name="query" id="num-detect">
+						<label class="form-check-label" for="num-detect">Car Number Detection</label>
+					</div>
+
+					<div class="form-check">
+						<input class="form-check-input" value="5" type="radio" name="query" id="multi-cars">
+						<label class="form-check-label" for="multi-cars">Multiple Cars in Frame</label>
+					</div>
+					<div class="form-check">
+						<input class="form-check-input" value="6" type="radio" name="query" id="custom-prompt">
+						<label class="form-check-label" for="custom-prompt">Custom Prompt</label>
+					</div>
+
+				</form>
+			</div>
+
+			<!-- DESCRIPTION + VIDEO -->
+			<div id="descriptions" class="col-8">
+				<h4>DESCRIPTION</h4>
+				<div id="query-description" class="desc mb-3">
+					<p id="query-text"></p>
+
+					<div id="custom-prompt-container" class="gap-2 mt-2" style="display: none;"> <input type="text"
+							id="custom-prompt-input" class="form-control" placeholder="Enter your custom prompt…" />
+						<button id="custom-prompt-submit" class="btn btn-primary">Submit</button>
+					</div>
+				</div>
+
+				<div class="video-wrapper" style="position: relative; width: 100%; height:100%;">
+					<video id="query-video" style="position: absolute; top: 0; left: 0; width: 120%; height: 70%;"
+						controls autoplay loop muted>
+						Your browser does not support the video tag.
+					</video>
+				</div>
+			</div>
+
+		</div>
+	</div>
+
+	<div id="resubmit-buttons" class="d-flex justify-content-center gap-3 my-3">
+		<button class="btn btn-primary" id="resubmit-naive">Resubmit Naive</button>
+		<button class="btn btn-success" id="resubmit-optimized">Resubmit Optimized</button>
+		<button class="btn btn-warning" id="resubmit-all">Resubmit All</button>
+	</div>
+
+	<div id="start-stop-buttons" class="d-flex justify-content-end gap-3 my-3 me-5">
+		<button class="btn btn-success" id="start-send">Start Camera</button>
+		<button class="btn btn-danger" id="stop-send">Stop Camera</button>
+	</div>
+
+	<div id="footer" class="vw-100 w-100 d-flex align-items-center justify-content-between">
+		<div id="footer-logo-systems">
+			<img src="System-Logo.png" alt="System Logo">
+		</div>
+		<div id="footer-logo-tuda">
+			<img src="TU_Darmstadt_Logo.weiss_-1.png" alt="TU Darmstadt Logo">
+		</div>
+	</div>
+
+	<!-- QUERY HANDLING -->
+	<script>
+		const socket_query = new WebSocket('ws://localhost:6970/change-query');
+
+		const descriptions = {
+			"stolen-red": "Detects and reports all the frames in which a stolen red car appears.",
+			"color-detect": "Detects the color of all the cars present in the frame.",
+			"stolen-num": "Detects and reports all the frames in which a stolen car with number 2 appears.",
+			"num-detect": "Detects the numbers on all cars in the scene.",
+			"multi-cars": "Detects the number of cars appearing in a single frame.",
+			"custom-prompt": "Creates a prompt to extract information from a given frame."
+		};
+
+		const radios = document.querySelectorAll('input[name="query"]');
+		const descriptionElement = document.getElementById('query-text');
+		const videoElement = document.getElementById('query-video');
+
+		function changeQuery(event) {
+			const selectedId = event.target.id;
+
+			descriptionElement.textContent = descriptions[selectedId];
+			if (selectedId != "custom-prompt") {
+
+				videoElement.style.display = 'block';
+				videoElement.src = `${selectedId}.mp4`;
+				videoElement.load();
+
+				socket_query.send(selectedId);
+
+				const customContainer = document.getElementById('custom-prompt-container');
+				if (customContainer) {
+					customContainer.style.display = 'none';
+					const promptInput = document.getElementById('custom-prompt-input');
+					if (promptInput) promptInput.value = '';
+				}
+			}
+			else {
+				videoElement.style.display = 'none';
+				videoElement.src = '';
+				videoElement.load();
+
+				const container = document.getElementById('custom-prompt-container');
+				if (container) {
+					container.style.display = 'flex';
+				}
+			}
+		}
+
+		radios.forEach(radio => {
+			radio.addEventListener('change', changeQuery);
+		});
+
+		const checked = document.querySelector('input[name="query"]:checked');
+		if (checked) {
+			descriptionElement.textContent = descriptions[checked.id];
+			videoElement.src = `${checked.id}.mp4`;
+			videoElement.load();
+
+			socket_query.addEventListener('open', () => {
+				socket_query.send(checked.id);
+			});
+		}
+	</script>
+
+	<!-- CAMERA CONTROL -->
+	<script>
+		const socket_camera = new WebSocket('ws://localhost:6970/send-video');
+
+		function sendStartStop(type) {
+			socket_camera.send(type);
+
+			if (type === 'True') {
+				startSend.disabled = true;
+				stopSend.disabled = false;
+				startSend.classList.add('btn-dark');
+				stopSend.classList.remove('btn-dark');
+			} else {
+				startSend.disabled = false;
+				stopSend.disabled = true;
+				stopSend.classList.add('btn-dark');
+				startSend.classList.remove('btn-dark');
+			}
+		}
+
+		const startSend = document.getElementById('start-send');
+		const stopSend = document.getElementById('stop-send');
+
+		startSend.addEventListener('click', () => sendStartStop('True'));
+		stopSend.addEventListener('click', () => sendStartStop('False'));
+
+		stopSend.classList.add('btn-dark');
+		stopSend.disabled = true;
+	</script>
+
+	<!-- RESUBMIT -->
+	<script>
+		const socket = new WebSocket('ws://10.0.2.51:6969/job-reset');
+
+		function sendResubmit(type) {
+			socket.send(type);
+			console.log('Sent:', type);
+		}
+
+		document.getElementById('resubmit-naive').addEventListener('click', () => sendResubmit('naive'));
+		document.getElementById('resubmit-optimized').addEventListener('click', () => sendResubmit('opt'));
+		document.getElementById('resubmit-all').addEventListener('click', () => {
+			sendResubmit('naive');
+			sendResubmit('opt');
+		});
+	</script>
+
+</body>
+
+</html>

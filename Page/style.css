@@ -1,0 +1,61 @@
+body {
+  background-image: url("Background.png");
+  font-family: 'IBM Plex Sans', sans-serif !important;
+}
+#descriptions {
+    margin-left: -20%; /* move slightly to the left */
+}
+
+#header {
+  height: 175px;
+  min-width: 100px;
+  padding-left: 40px;
+  padding-right: 40px;
+}
+
+#header-logo img {
+    height:100px;
+}
+
+#main {
+  background-color: rgb(255, 255, 255);
+  min-width: 100px;
+  padding: 40px;
+  min-height: 0;
+
+}
+
+#footer {
+  height: 75px;
+  min-width: 100px;
+  padding-left: 40px;
+  padding-right: 40px;
+}
+
+#footer-logo-systems img {
+    height: 30px;
+}
+
+#footer-logo-tuda img {
+    height: 60px;
+}
+
+.plot {
+    min-height: 0;
+    width: 100%;
+}
+
+.row,
+#plots-left,
+#plots-right,
+.plot {
+    min-height: 0;
+}
+
+.plot {
+    height: 100px;
+}
+
+.form-check {
+  padding-bottom: 10px;
+}

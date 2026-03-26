@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="en">
+
+
+
+<head>
+	<link rel="preconnect" href="https://fonts.googleapis.com">
+	<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+	<link
+		href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:ital,wght@0,100..700;1,100..700&family=Roboto+Slab:wght@100..900&display=swap"
+		rel="stylesheet">
+	<link rel="stylesheet" href="style.css">
+	<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.0.2/dist/css/bootstrap.min.css" rel="stylesheet"
+		integrity="sha384-EVSTQN3/azprG1Anm3QDgpJLIm9Nao0Yz1ztcQTwFspd3yD65VohhpuuCOmLASjC" crossorigin="anonymous">
+	<meta charset="UTF-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1.0">
+	<title>Document</title>
+
+
+	<script src="https://cdn.plot.ly/plotly-2.27.0.min.js"></script>
+
+
+
+</head>
+
+<body class="d-flex flex-column justify-content-between vw-100 w-100 vh-100 h-100">
+	<div id="header" class="vw-100 w-100 d-flex align-items-center justify-content-between">
+		<div id="header-text">
+			<h1 class="text-white ibm-plex">SAMSARA</h1>
+			<h2 class="text-white">Towards a Multimodal Stream Processing System</h2>
+		</div>
+		<div id="header-logo">
+			<img src="DFKI-Logo_ohne_RGB_weiss.png" alt="DFKI Logo">
+		</div>
+
+	</div>
+	<div id="main" class="d-flex flex-grow-1">
+		<div class="row flex-grow-1 w-100">
+			<div id="queries" class="col-4 d-flex flex-column">
+				<h4>QUERIES</h4>
+				<form id="queries-form" class="plot flex-grow-1">
+					<div class="form-check">
+						<input class="form-check-input" value="1" type="radio" name="query" id="stolen-red" checked>
+						<label class="form-check-label" for="stolen-red">Stolen Red Car</label>
+					</div>
+					<div class="form-check">
+						<input class="form-check-input" value="2" type="radio" name="query" id="color-detect">
+						<label class="form-check-label" for="color-detect">Car Color Detection</label>
+					</div>
+					<div class="form-check">
+						<input class="form-check-input" value="3" type="radio" name="query" id="stolen-num">
+						<label class="form-check-label" for="stolen-num">Stolen Car Number</label>
+					</div>
+					<div class="form-check">
+						<input class="form-check-input" value="4" type="radio" name="query" id="num-detect">
+						<label class="form-check-label" for="num-detect">Car Number Detection</label>
+					</div>
+					<div class="form-check">
+						<input class="form-check-input" value="5" type="radio" name="query" id="multi-cars">
+						<label class="form-check-label" for="multi-cars">Multiple Cars in Frame</label>
+					</div>
+				</form>
+
+			</div>
+			<div id="descriptions" class="col-8 d-flex flex-column">
+				<h4>DESCRIPTION</h4>
+				<div id="query-description" class="desc flex-grow-1">
+					<p></p>
+				</div>
+			</div>
+		</div>
+	</div>
+
+	<div id="resubmit-buttons" class="d-flex justify-content-center gap-3 my-3">
+		<button class="btn btn-primary" id="resubmit-naive">Resubmit Naive</button>
+		<button class="btn btn-success" id="resubmit-optimized">Resubmit Optimized</button>
+		<button class="btn btn-warning" id="resubmit-all">Resubmit All</button>
+	</div>
+	<div id="start-stop-buttons" class="d-flex justify-content-end gap-3 my-3 me-5">
+		<button class="btn btn-success" id="start-send">Start Camera</button>
+		<button class="btn btn-danger" id="stop-send">Stop Camera</button>
+	</div>
+
+	<div id="footer" class="vw-100 w-100 d-flex align-items-center justify-content-between">
+		<div id="footer-logo-systems">
+			<img src="System-Logo.png" alt="DFKI Logo">
+		</div>
+		<div id="footer-logo-tuda">
+			<img src="TU_Darmstadt_Logo.weiss_-1.png" alt="DFKI Logo">
+		</div>
+	</div>
+	<script>
+		const socket_query = new WebSocket('ws://localhost:6970/change-query')
+		// Map each radio button id to its description
+		const descriptions = {
+			"stolen-red": "Detects and reports the frames where the Stolen Red Car appears.",
+			"color-detect": "Detects the color of cars present in the frame.",
+			"stolen-num": "Identifies stolen car with number X.",
+			"num-detect": "Detects numbers on all cars in the scene.",
+			"multi-cars": "Detects when multiple cars appear in a single frame.",
+		};
+
+
+		// Grab all radio buttons with name 'query'
+		const radios = document.querySelectorAll('input[name="query"]');
+		const descriptionElement = document.querySelector('#query-description p');
+
+		// Function to update description
+		function changeQuery(event) {
+			const selectedId = event.target.id;
+
+			descriptionElement.textContent = descriptions[selectedId];
+
+			socket_query.send(selectedId);
+		}
+
+		// Add event listener to each radio button
+		radios.forEach(radio => {
+			radio.addEventListener('change', changeQuery);
+		});
+
+		// Initialize description on page load 
+		const checked = document.querySelector('input[name="query"]:checked');
+		if (checked) {
+			descriptionElement.textContent = descriptions[checked.id];
+			// Only send if socket is open
+			if (socket_query && socket_query.readyState === WebSocket.OPEN) {
+				socket_query.send(checked.id);
+			} else {
+				// Wait for the socket to open
+				socket_query.addEventListener('open', () => {
+					socket_query.send(checked.id);
+				});
+			}
+		}
+	</script>
+	<script>
+		const socket_camera = new WebSocket('ws://localhost:6970/send-video')
+
+		// Function to manage start and stop button presses
+		function sendStartStop(type) {
+			socket_camera.send(type);
+			if (type === 'True') {
+				document.getElementById('start-send').disabled = true;
+				document.getElementById('stop-send').disabled = false;
+
+				document.getElementById('start-send').classList.add('btn-dark'); // darker look
+				document.getElementById('stop-send').classList.remove('btn-dark');
+			} else {
+				document.getElementById('start-send').disabled = false;
+				document.getElementById('stop-send').disabled = true;
+
+				document.getElementById('stop-send').classList.add('btn-dark'); // darker look
+				document.getElementById('start-send').classList.remove('btn-dark');
+			}
+		}
+
+		// Attach event listeners to buttons
+		document.getElementById('start-send').addEventListener('click', () => sendStartStop('True'));
+		document.getElementById('stop-send').addEventListener('click', () => sendStartStop('False'));
+		document.getElementById('stop-send').classList.add('btn-dark');
+		document.getElementById('stop-send').disabled = true;
+
+	</script>
+	<script>
+		// Connect to WebSocket server
+		const socket = new WebSocket('ws://10.0.2.51:6969/job-reset');
+
+		// Function to send current selected radio id with type
+		function sendResubmit(type) {
+			// const selectedRadio = document.querySelector('input[name="query"]:checked');
+			// if (selectedRadio) {
+			// 	const payload = {
+			// 		id: selectedRadio.id,
+			// 		type: type,          // "Naive", "Optimized", or "All"
+			// 	};
+			// 	socket.send(JSON.stringify(payload));
+			// 	console.log('Sent:', payload);
+			// } else {
+			// 	console.warn('No radio button selected');
+			// }
+			socket.send(type);
+			console.log('Sent: ', type);
+		}
+
+		// Attach event listeners to buttons
+		document.getElementById('resubmit-naive').addEventListener('click', () => sendResubmit('naive'));
+		document.getElementById('resubmit-optimized').addEventListener('click', () => sendResubmit('opt'));
+		document.getElementById('resubmit-all').addEventListener('click', () => {sendResubmit('naive'); sendResubmit('opt')});
+	</script>
+</body>
+
+
+
+</html>

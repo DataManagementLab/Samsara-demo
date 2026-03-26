@@ -1,0 +1,19 @@
+{
+	"run_topic": "car_color",
+	"system": {
+		"input_fps": 10,
+		"window_size": 10,
+		"skip_amount": 10
+	},
+	"LLM": "Qwen2.5-VL-7B-Instruct-quantized.w8a8",
+	"topics": {
+		"car_color": {
+			"kafka_topic": "input",
+			"video_sender": "send_video.py",
+			"queries": {
+				"dfki_car_color_opt": "topics/car_color/dfki_car_color_opt.py",
+				"dfki_car_color_naive": "topics/car_color/dfki_car_color_naive.py"
+			}
+		}
+	}
+}
