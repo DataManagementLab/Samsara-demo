@@ -1,0 +1,167 @@
+/* --- frontend/src/styles/Dashboard.module.css --- */
+
+.dashboard {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  /* Changed 100vw to 100% to prevent annoying horizontal scrollbars */
+  width: 100%; 
+  background-color: #f8f9fa;
+  font-family: 'IBM Plex Sans', sans-serif;
+  margin: 0;
+  padding: 0;
+}
+
+.header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  background-color: #212529;
+  color: white;
+  padding: 1rem 2rem;
+  /* Allows logos to wrap on small screens */
+  flex-wrap: wrap; 
+  gap: 1rem;
+}
+
+.headerText h1 {
+  margin: 0 0 0.25rem 0;
+  font-weight: 700;
+}
+
+.headerText h2 {
+  margin: 0;
+  font-size: 1.25rem;
+  font-weight: 400;
+  color: #adb5bd;
+}
+
+.logo {
+  height: 50px;
+  object-fit: contain;
+}
+
+.mainContent {
+  flex-grow: 1;
+  padding: 1.5rem;
+  display: flex;
+  justify-content: center;
+}
+
+.gridContainer {
+  width: 100%;
+  max-width: 1400px;
+  /* Centres the capped container itself, instead of relying on the parent.
+     .mainContent uses justify-content: center, which only centres horizontally
+     while it is a ROW flex container -- and Dashboard.tsx inline-overrides it to
+     flexDirection: 'column'. That makes justify-content vertical, leaves the
+     horizontal axis to align-items (default: stretch), and a stretched child
+     with a max-width lands at the cross-start, i.e. hard left. An auto inline
+     margin centres regardless of what the parent's flex direction happens to
+     be. Drop max-width above if you want the layout full-bleed instead. */
+  margin-inline: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+}
+
+.topRow {
+  display: flex;
+  gap: 1.5rem;
+  min-height: 400px;
+  align-items: stretch;
+}
+
+/* Merged the two .queryCol blocks into one clean class */
+.queryCol {
+  flex: 1;
+  max-width: 300px;
+  background-color: #2b2d30;
+  border-radius: 12px;
+  border: none;
+  box-shadow: inset 0 2px 4px rgba(0,0,0,0.2) !important;
+  padding: 1.5rem;
+}
+
+.videoCol {
+  flex: 3; 
+  display: flex;
+  flex-direction: column;
+}
+
+.videoCol video {
+  width: 100%;
+  height: 100%;
+  min-height: 450px;
+  object-fit: contain;
+  border-radius: 8px;
+  background-color: #000;
+}
+
+.plotsSection {
+  flex-grow: 1;
+  width: 100%;
+}
+
+.footer {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  background-color: #212529;
+  padding: 1rem 2rem;
+  flex-wrap: wrap;
+  gap: 1rem;
+}
+
+/* =========================================
+   RESPONSIVE BREAKPOINTS (The Magic)
+   ========================================= */
+
+/* Tablets & Small Laptops (When screen width is 960px or less) */
+@media (max-width: 960px) {
+  .topRow {
+    /* Stacks the Video ON TOP of the Query Selector */
+    flex-direction: column-reverse; 
+    min-height: auto; 
+  }
+  
+  .queryCol {
+    /* Removes the 300px limit so it spans the whole screen width */
+    max-width: 100%; 
+    width: 100%;
+  }
+  
+  .videoCol {
+    width: 100%;
+  }
+
+  .videoCol video {
+    min-height: 300px; /* Allows video to shrink a bit on smaller screens */
+  }
+}
+
+/* Mobile Phones (When screen width is 600px or less) */
+@media (max-width: 600px) {
+  .header {
+    flex-direction: column;
+    text-align: center;
+    justify-content: center;
+  }
+  
+  .footer {
+    flex-direction: column;
+    justify-content: center;
+  }
+  
+  .headerText h1 {
+    font-size: 1.5rem;
+  }
+  
+  .headerText h2 {
+    font-size: 1rem;
+  }
+  
+  .mainContent {
+    padding: 1rem; /* Less padding on phone screens */
+  }
+}

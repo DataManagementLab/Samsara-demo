@@ -1,0 +1,64 @@
+/* frontend/src/styles/QueryComponent.module.css */
+
+.queriesContainer {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+}
+
+.title {
+  color: #e2dede;
+  font-size: 0.95rem;
+  font-weight: 600;
+  margin-top: 0;
+  margin-bottom: 1rem;
+  padding-bottom: 0;
+  border-bottom: none;
+  text-transform: uppercase;
+  letter-spacing: 1.5px;
+}
+
+.queryList {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.queryItem {
+  display: flex;
+  align-items: center;
+  padding: 10px 24px;
+  background-color: transparent;
+  color: #9a9494;
+  border: none;
+  border-radius: 8px;
+  font-size: 15px;
+  font-weight: 400;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  text-align: left;
+  width: 100%;
+  box-shadow: none;
+}
+
+.queryItem:hover {
+  background-color: rgba(74, 77, 81, 0.5);
+  color: #ffffff;
+}
+
+.queryItemActive {
+  display: flex;
+  align-items: center;
+  padding: 10px 24px;
+  background-color: #4a4d51;
+  color: #ffffff;
+  border: none;
+  border-radius: 8px;
+  font-size: 15px;
+  font-weight: 600;
+  cursor: default;
+  text-align: left;
+  width: 100%;
+  box-shadow: 0 2px 6px rgba(0,0,0,0.3);
+}
+

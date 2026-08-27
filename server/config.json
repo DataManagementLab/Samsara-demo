@@ -1,0 +1,18 @@
+{
+	"run_topic": "car_color",
+	"system": {
+		"input_fps": 10,
+		"window_size": 10,
+		"skip_amount": 10
+	},
+	"LLM": "Qwen2.5-VL-7B-Instruct-quantized.w8a8",
+	"topics": {
+		"car_color": {
+			"kafka_topic": "input",
+			"queries": {
+				"optimized": "queries/optimized.py",
+				"naive": "queries/naive.py"
+			}
+		}
+	}
+}

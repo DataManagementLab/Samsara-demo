@@ -1,0 +1,43 @@
+-- Use the following script to generate a Mermaid diagram of the architecture (exclude this line):
+flowchart TB
+    subgraph CF["Cloudflare (public)"]
+        FE["React app (hosted)<br/>guests + admin"]
+        QV["Queue UI<br/>shows queue state + generated labels"]
+    end
+
+    subgraph AWS["AWS (behind Cloudflare Tunnel, TLS/wss)"]
+        S["server.py<br/>metrics / logs / job-reset"]
+        MQ["manual_query_generation.py<br/>OpenAI label + prompt generation"]
+        Q["Query Queue Service<br/>FIFO + 30s scheduler<br/>stores queryId / label / description / prompt / kind"]
+        ING["frame-ingest endpoint"]
+        K[("Kafka - internal")]
+        FL["Flink naive + opt"]
+        LLM["vLLM"]
+    end
+
+    subgraph LAP["Admin laptop (local, outbound only)"]
+        CC["camera-capture.py<br/>live camera<br/>receives active query + prompt"]
+        VR["video_receiver.py<br/>OpenCV display"]
+    end
+
+    FE -- "submit preset query" --> Q
+    FE -- "submit manual description" --> S
+    S -- "generate label + vLLM prompt" --> MQ
+    MQ -- "validated manual query payload" --> Q
+
+    FE -- "ws-queue / queue state" --> Q
+    Q --> QV
+
+    FE -- "metrics plots" --> S
+    FE -- "admin: resubmit / logs / send-video" --> S
+
+    CC -- "outbound: ws-active-query<br/>receive active queryId + label + description + prompt" --> Q
+    CC -- "outbound: send frames with active prompt" --> ING
+
+    ING --> K
+    K --> FL
+    FL --> LLM
+    FL --> K
+    K --> S
+
+    VR -- "consume images / results" --- K

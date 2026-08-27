@@ -1,0 +1,1 @@
+vllm serve "google/gemma-4-12B-it" --port 8599 --max-model-len 8192 --quantization fp8 --limit-mm-per-prompt '{"image": 1}' --chat-template ./gemma_template.jinja

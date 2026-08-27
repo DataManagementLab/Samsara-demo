@@ -1,0 +1,115 @@
+.panel {
+  background-color: #1e1e1e;
+  border-radius: 12px;
+  overflow: hidden;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
+  border: 1px solid #2b2d30;
+}
+
+.header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.6rem 1rem;
+  background-color: #2b2d30;
+  border-bottom: 1px solid #3a3d41;
+}
+
+.title {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  color: #e9ecef;
+  font-weight: 600;
+  font-size: 0.95rem;
+}
+
+.count {
+  font-size: 0.7rem;
+  font-weight: 500;
+  color: #a0a0a0;
+  background-color: rgba(255, 255, 255, 0.1);
+  border-radius: 999px;
+  padding: 0.1rem 0.5rem;
+}
+
+.clearBtn {
+  padding: 0.35rem 0.85rem;
+  border: none;
+  border-radius: 6px;
+  background-color: #4a4d51;
+  color: #fff;
+  font-size: 0.8rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background-color 0.2s;
+}
+
+.clearBtn:hover {
+  background-color: #5a5d61;
+}
+
+.console {
+  height: 260px;
+  overflow-y: auto;
+  padding: 0.75rem 1rem;
+  font-family: 'SFMono-Regular', 'Consolas', 'Liberation Mono', monospace;
+  font-size: 0.8rem;
+  line-height: 1.5;
+  background-color: #1e1e1e;
+}
+
+.empty {
+  color: #6c757d;
+  font-style: italic;
+  padding: 1rem 0;
+}
+
+.line {
+  display: flex;
+  gap: 0.75rem;
+  padding: 0.1rem 0;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+.time {
+  color: #6c757d;
+  flex-shrink: 0;
+}
+
+.message {
+  flex: 1;
+}
+
+.info .message {
+  color: #d4d4d4;
+}
+
+.success .message {
+  color: #4ade80;
+  font-weight: 500;
+}
+
+.error .message {
+  color: #f87171;
+  font-weight: 500;
+}
+
+/* Scrollbar styling to match the dark console */
+.console::-webkit-scrollbar {
+  width: 10px;
+}
+
+.console::-webkit-scrollbar-track {
+  background: #1e1e1e;
+}
+
+.console::-webkit-scrollbar-thumb {
+  background: #4a4d51;
+  border-radius: 5px;
+}
+
+.console::-webkit-scrollbar-thumb:hover {
+  background: #5a5d61;
+}

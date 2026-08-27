@@ -1,0 +1,56 @@
+.controlsContainer {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 1rem 0;
+  border-top: 1px solid #ccc;
+  margin-top: 1rem;
+}
+
+.resubmitGroup, .cameraGroup {
+  display: flex;
+  gap: 1rem;
+}
+
+button {
+  padding: 0.5rem 1rem;
+  border: none;
+  border-radius: 4px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: opacity 0.2s;
+}
+
+button:disabled {
+  cursor: not-allowed;
+  opacity: 0.7;
+}
+
+button:hover:not(:disabled) {
+  opacity: 0.9;
+}
+
+.primaryBtn {
+  background-color: #0d6efd;
+  color: white;
+}
+
+.successBtn {
+  background-color: #198754;
+  color: white;
+}
+
+.warningBtn {
+  background-color: #ffc107;
+  color: black;
+}
+
+.dangerBtn {
+  background-color: #dc3545;
+  color: white;
+}
+
+.darkBtn {
+  background-color: #212529;
+  color: white;
+}
